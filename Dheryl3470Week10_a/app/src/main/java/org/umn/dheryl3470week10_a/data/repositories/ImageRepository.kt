@@ -26,4 +26,13 @@ class ImageRepository {
             .from(bucketName)
             .publicUrl(path)
     }
+
+    suspend fun deleteImage(path: String?){
+
+        if (path.isNullOrBlank()) return
+
+        supabase.storage
+            .from(bucketName)
+            .delete(path)
+    }
 }

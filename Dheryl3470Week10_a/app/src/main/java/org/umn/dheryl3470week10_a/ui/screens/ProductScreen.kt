@@ -30,6 +30,7 @@ fun ProductScreen() {
     var searchText by remember { mutableStateOf("") }
     var showForm by remember { mutableStateOf(false) }
     var selectedProduct by remember { mutableStateOf<Product?>(null) }
+    var deleteProduct by remember { mutableStateOf<Product?>(null )}
 
     if (showForm) {
         ProductFormScreen(
@@ -45,7 +46,11 @@ fun ProductScreen() {
                     viewModel.insertProduct(payload, imageFile)
                 } else {
                     selectedProduct?.let { product ->
-
+                        viewModel.updateProduct(
+                            product,
+                            payload,
+                            imageFile
+                        )
                     }
                 }
 
@@ -175,10 +180,42 @@ fun ProductScreen() {
                         ProductItem(
                             product = product,
                             categoryName = categoryName,
+                            onEdit = {
+                                selectedProduct = product
+                                showForm = true
+                            },
+                            onDelete = {
+                                deleteProduct = product
+                            }
                         )
                     }
                 }
             }
         }
+    }
+
+    // Confirm product deletion.
+    deleteProduct?.let { product ->
+        AlertDialog(
+            onDismissRequest = { deleteProduct = null },
+            title = { Text("Delete Product") },
+            text = { Text("Are you sure you want to delete ${product.productName}?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteProduct(product)
+                        deleteProduct = null
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
+                ) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteProduct = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }

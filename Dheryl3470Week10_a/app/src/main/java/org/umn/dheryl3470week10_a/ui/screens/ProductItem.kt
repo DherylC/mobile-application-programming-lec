@@ -19,6 +19,8 @@ import org.umn.dheryl3470week10_a.data.repositories.ImageRepository
 fun ProductItem(
     product: Product,
     categoryName: String,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
 ) {
     val imageRepository = remember {
         ImageRepository()
@@ -97,7 +99,7 @@ fun ProductItem(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilledTonalButton(
-                    onClick = {},//onEdit,
+                    onClick = onEdit,
                     modifier = Modifier.width(100.dp),
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
@@ -106,7 +108,7 @@ fun ProductItem(
                 }
 
                 Button(
-                    onClick = {},//onDelete,
+                    onClick = onDelete,
                     modifier = Modifier.width(100.dp),
                     shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(

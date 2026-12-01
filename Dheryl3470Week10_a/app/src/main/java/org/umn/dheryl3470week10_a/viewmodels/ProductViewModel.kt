@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.umn.dheryl3470week10_a.data.models.Product
 import org.umn.dheryl3470week10_a.data.models.ProductPayload
 import org.umn.dheryl3470week10_a.data.repositories.ProductRepository
 import java.io.File
@@ -85,5 +86,40 @@ class ProductViewModel(
         _uiState.value = _uiState.value.copy(
             errorMessage = null
         )
+    }
+
+    fun updateProduct(
+        product: Product,
+        payload: ProductPayload,
+        imageFile: File?
+    ) {
+        viewModelScope.launch {
+            try {
+                repository.updateProduct(
+                    product,
+                    payload,
+                    newImageFile = imageFile
+                )
+                loadData()
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = e.message ?: "Failed to update product"
+                )
+            }
+        }
+    }
+
+    // DELETE
+    fun deleteProduct(product: Product) {
+        viewModelScope.launch {
+            try {
+                repository.deleteProduct(product)
+                loadData()
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = e.message ?: "Failed to delete product"
+                )
+            }
+        }
     }
 }

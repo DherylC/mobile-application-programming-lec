@@ -1,6 +1,5 @@
 package org.umn.dheryl3470week10_a.data.repositories
 
-import android.R.attr.order
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
 import org.umn.dheryl3470week10_a.data.models.Category
@@ -39,16 +38,70 @@ class ProductRepository {
         payload: ProductPayload,
         imageFile: File?
     ) {
-        val uploadedPath = if (imageFile != null) {
-            imageRepository.uploadImage(imageFile)
-        } else {
-            null
+        var uploadedPath: String? = null
+        try {
+            // Upload the image if selected
+            if (imageFile != null) {
+                uploadedPath = imageRepository.uploadImage(imageFile)
+            }
+            // Save the image path into the products table.
+            val finalPayload = payload.copy(
+                image = uploadedPath
+            )
+            supabase
+                .from("tbl_products")
+                .insert(finalPayload)
+        } catch (e: Exception) {
+            // Rollback the uploaded file if database insert fails
+            if (uploadedPath != null) {
+                runCatching {
+                    imageRepository.deleteImage(uploadedPath)
+                }
+            }
+            throw e
         }
-        val finalPayload = payload.copy(
-            image = uploadedPath
-        )
+    }
+
+    // UPDATE PRODUCT + IMAGE
+    suspend fun updateProduct(product: Product, payload: ProductPayload, newImageFile: File?) {
+        var uploadedPath: String? = null
+        try {
+            if (newImageFile != null) {
+                uploadedPath = imageRepository.uploadImage(newImageFile)
+            }
+            val finalPayload = payload.copy(image = uploadedPath ?: product.image)
+
+            supabase.from("tbl_products").update(finalPayload) {
+                filter {
+                    eq("product_id", product.productId)
+                }
+            }
+
+            if (uploadedPath != null && !product.image.isNullOrBlank()
+            ) {
+                runCatching {
+                    imageRepository.deleteImage(product.image)
+                }
+            }
+        } catch (e: Exception) {
+            if (uploadedPath != null) {
+                runCatching { imageRepository.deleteImage(uploadedPath) }
+            }
+            throw e
+        }
+    }
+
+    // DELETE PRODUCT + IMAGE
+    suspend fun deleteProduct(product: Product) {
+        // Delete the database row first
         supabase
             .from("tbl_products")
-            .insert(finalPayload)
+            .delete {
+                filter {
+                    eq("product_id", product.productId)
+                }
+            }
+        // Delete the image file after the deletion succeeds
+        imageRepository.deleteImage(product.image)
     }
 }
